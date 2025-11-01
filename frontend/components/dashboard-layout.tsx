@@ -43,7 +43,10 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
     { name: "Audit Logs", href: "/dashboard/audit", icon: ScrollText, roles: ["AUDITOR", "ADMIN"] },
   ]
 
-  const filteredNavigation = navigation.filter((item) => item.roles.some((role) => user?.roles?.includes(role)))
+  const filteredNavigation = navigation.filter((item) => {
+    if (!user || !user.roles || user.roles.length === 0) return false
+    return item.roles.some((role) => user.roles?.includes(role))
+  })
 
   return (
     <div className="flex h-screen bg-background">

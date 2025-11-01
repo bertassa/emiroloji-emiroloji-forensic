@@ -26,15 +26,35 @@ export default function LoginPage() {
     setError("")
     setLoading(true)
 
-    const result = await signIn(username, password)
+    try {
+      console.log("[LoginPage] Starting login process for:", username)
+      const result = await signIn(username, password)
+      console.log("[LoginPage] Login result:", result)
 
-    if (result.success) {
-      router.push("/dashboard")
-    } else {
-      setError(result.error || "Login failed")
+      if (result.success) {
+        console.log("[LoginPage] Login successful, redirecting to dashboard")
+        // Use setTimeout to ensure state is updated before navigation
+        setTimeout(() => {
+          try {
+            router.push("/dashboard")
+          } catch (navError) {
+            console.error("[LoginPage] Navigation error:", navError)
+            setError("Login successful but navigation failed. Please refresh the page.")
+            setLoading(false)
+          }
+        }, 100)
+      } else {
+        const errorMsg = result.error || "Login failed"
+        console.error("[LoginPage] Login failed:", errorMsg)
+        setError(errorMsg)
+        setLoading(false)
+      }
+    } catch (error) {
+      console.error("[LoginPage] Exception during login:", error)
+      const errorMessage = error instanceof Error ? error.message : "An unexpected error occurred"
+      setError(errorMessage)
+      setLoading(false)
     }
-
-    setLoading(false)
   }
 
   return (
@@ -52,9 +72,9 @@ export default function LoginPage() {
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
-              <Alert variant="destructive">
+              <Alert variant="destructive" className="mb-4">
                 <AlertCircle className="h-4 w-4" />
-                <AlertDescription>{error}</AlertDescription>
+                <AlertDescription className="font-medium">{error}</AlertDescription>
               </Alert>
             )}
 

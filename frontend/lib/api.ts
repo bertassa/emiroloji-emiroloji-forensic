@@ -39,13 +39,18 @@ class ApiService {
 
   async request<T>(endpoint: string, options: RequestInit = {}): Promise<ApiResponse<T>> {
     try {
-      const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      const url = `${API_BASE_URL}${endpoint}`
+      console.log(`[API] ${options.method || "GET"} ${url}`)
+      
+      const response = await fetch(url, {
         ...options,
         headers: {
           ...this.getHeaders(),
           ...options.headers,
         },
       })
+
+      console.log(`[API] Response status: ${response.status} for ${url}`)
 
       if (response.status === 401) {
         const refreshed = await this.refreshToken()
@@ -62,14 +67,24 @@ class ApiService {
       const isJson = contentType?.includes("application/json")
 
       if (!response.ok) {
-        const errorData = isJson ? await response.json() : { message: await response.text() }
-        return { error: errorData.message || "An error occurred" }
+        let errorMessage = "An error occurred"
+        try {
+          const errorData = isJson ? await response.json() : { message: await response.text() }
+          errorMessage = errorData.message || errorData.error || `HTTP ${response.status}: ${response.statusText}`
+        } catch (e) {
+          errorMessage = `HTTP ${response.status}: ${response.statusText}`
+        }
+        console.error(`[API] Error: ${errorMessage} for ${url}`)
+        return { error: errorMessage }
       }
 
       const data = isJson ? await response.json() : await response.text()
+      console.log(`[API] Success for ${url}`)
       return { data }
     } catch (error) {
-      return { error: error instanceof Error ? error.message : "Network error" }
+      const errorMessage = error instanceof Error ? error.message : "Network error"
+      console.error(`[API] Exception: ${errorMessage} for ${API_BASE_URL}${endpoint}`)
+      return { error: errorMessage }
     }
   }
 

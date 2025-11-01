@@ -13,7 +13,14 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (!loading && !user) {
-      router.push("/login")
+      console.log("[DashboardPage] No user found, redirecting to login")
+      try {
+        router.push("/login")
+      } catch (error) {
+        console.error("[DashboardPage] Navigation error:", error)
+        // Fallback to window.location if router fails
+        window.location.href = "/login"
+      }
     }
   }, [user, loading, router])
 

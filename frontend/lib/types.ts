@@ -31,7 +31,7 @@ export interface UserInfo {
   status: string
   roles: string[]
   twoFactorEnabled: boolean
-  lastLogin: string
+  lastLogin: string | null
 }
 
 // Case types
