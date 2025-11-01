@@ -28,6 +28,7 @@ RUN apt-get update && apt-get install -y \
     liblapack-dev \
     libopenblas-dev \
     python3-dev \
+    execstack \
     && rm -rf /var/lib/apt/lists/*
 
 # Create app directory
@@ -37,7 +38,8 @@ WORKDIR /app
 COPY requirements.txt .
 
 # Install Python dependencies
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt \
+    && bash -lc 'set -e; so=$(python - <<"PY"\nimport os, glob\nimport onnxruntime.capi as c\np=os.path.dirname(c.__file__)\nprint(glob.glob(os.path.join(p, "onnxruntime_pybind11_state*.so"))[0])\nPY\n); echo "Clearing execstack on: $so"; execstack -c "$so" || true'
 
 # Copy application code
 COPY . .

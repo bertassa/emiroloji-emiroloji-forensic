@@ -94,7 +94,7 @@ public class SecurityConfig {
                 // Configure authorization
                 .authorizeHttpRequests(auth -> auth
                         // Public endpoints
-                        .requestMatchers("/api/auth/login", "/api/auth/register", "/api/auth/refresh").permitAll()
+                        .requestMatchers("/api/auth/signin", "/api/auth/signup", "/api/auth/refresh").permitAll()
                         .requestMatchers("/api/auth/forgot-password", "/api/auth/reset-password").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/info").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
@@ -132,7 +132,9 @@ public class SecurityConfig {
                 "http://localhost:3000",
                 "https://localhost:3000",
                 "http://localhost:8080",
-                "https://localhost:8080"));
+                "https://localhost:8080",
+                "http://127.0.0.1:3000",
+                "http://127.0.0.1:8080"));
 
         // Allow specific methods
         configuration.setAllowedMethods(Arrays.asList(

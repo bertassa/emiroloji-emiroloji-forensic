@@ -1,5 +1,6 @@
 package com.forensic.auth.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -94,7 +95,15 @@ public class LoginResponse {
         private String status;
         private List<String> roles;
         private boolean twoFactorEnabled;
+        
+        @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
         private LocalDateTime lastLogin;
+        
+        // Custom getter to handle null lastLogin
+        @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+        public LocalDateTime getLastLogin() {
+            return lastLogin;
+        }
 
         // Constructors
         public UserInfo() {
@@ -177,10 +186,6 @@ public class LoginResponse {
 
         public void setTwoFactorEnabled(boolean twoFactorEnabled) {
             this.twoFactorEnabled = twoFactorEnabled;
-        }
-
-        public LocalDateTime getLastLogin() {
-            return lastLogin;
         }
 
         public void setLastLogin(LocalDateTime lastLogin) {

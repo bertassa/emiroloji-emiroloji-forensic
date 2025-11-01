@@ -12,7 +12,7 @@ aiofiles==23.2.1
 
 # Face recognition (simplified for now)
 insightface==0.7.3
-onnxruntime==1.16.3
+onnxruntime==1.14.1
 
 # Basic statistical analysis
 scipy==1.11.4

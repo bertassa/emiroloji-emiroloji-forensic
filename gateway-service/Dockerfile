@@ -14,8 +14,11 @@ COPY src ./src
 # Build the application
 RUN mvn clean package -DskipTests
 
+# Prepare runtime artifact
+RUN cp target/*.jar app.jar
+
 # Expose port
 EXPOSE 8080
 
 # Run the application
-ENTRYPOINT ["java", "-jar", "target/*.jar"]
+ENTRYPOINT ["java", "-jar", "app.jar"]

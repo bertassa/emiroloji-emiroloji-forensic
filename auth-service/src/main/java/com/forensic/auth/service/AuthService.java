@@ -19,6 +19,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -268,6 +269,98 @@ public class AuthService {
         } catch (Exception e) {
             logger.error("Failed to invalidate all sessions for user {}: {}", userId, e.getMessage());
             throw new RuntimeException("Failed to invalidate all sessions", e);
+        }
+    }
+
+    /**
+     * Refresh access token using refresh token
+     */
+    public LoginResponse refreshToken(String refreshToken) {
+        try {
+            // Validate refresh token
+            if (!jwtTokenProvider.isRefreshToken(refreshToken) || !jwtTokenProvider.validateJwtToken(refreshToken)) {
+                throw new RuntimeException("Invalid or expired refresh token");
+            }
+
+            // Get username from refresh token
+            String username = jwtTokenProvider.getUsernameFromToken(refreshToken);
+
+            // Find session by refresh token
+            UserSession session = userSessionRepository.findByRefreshToken(refreshToken)
+                    .orElseThrow(() -> new RuntimeException("Session not found"));
+
+            // Verify session is still valid
+            if (session.getExpiresAt().isBefore(LocalDateTime.now())) {
+                throw new RuntimeException("Session expired");
+            }
+
+            // Get user
+            User user = userRepository.findByUsername(username)
+                    .orElseThrow(() -> new RuntimeException("User not found"));
+
+            // Check if user is active
+            if (user.getStatus() != UserStatus.ACTIVE) {
+                throw new RuntimeException("User account is not active");
+            }
+
+            // Create UserPrincipal from User entity
+            Set<GrantedAuthority> authorities = user.getRoles().stream()
+                    .map(role -> new SimpleGrantedAuthority("ROLE_" + role.name()))
+                    .collect(Collectors.toSet());
+            
+            UserPrincipal userPrincipal = new UserPrincipal(
+                    user.getId(),
+                    user.getUsername(),
+                    user.getEmail(),
+                    user.getPassword(),
+                    user.getFirstName(),
+                    user.getLastName(),
+                    user.getStatus(),
+                    authorities,
+                    user.isTwoFactorEnabled(),
+                    user.getLastLogin(),
+                    user.getCreatedAt());
+            
+            Authentication authentication = new UsernamePasswordAuthenticationToken(
+                    userPrincipal, null, userPrincipal.getAuthorities());
+
+            // Generate new tokens
+            String newAccessToken = jwtTokenProvider.generateToken(authentication);
+            String newRefreshToken = jwtTokenProvider.generateRefreshToken(username);
+
+            // Update session with new tokens
+            session.setSessionToken(newAccessToken);
+            session.setRefreshToken(newRefreshToken);
+            session.setExpiresAt(LocalDateTime.now().plusHours(24));
+            userSessionRepository.save(session);
+
+            // Build response
+            List<String> roles = userPrincipal.getAuthorities().stream()
+                    .map(GrantedAuthority::getAuthority)
+                    .collect(Collectors.toList());
+
+            LoginResponse.UserInfo userInfo = new LoginResponse.UserInfo(
+                    userPrincipal.getId(),
+                    userPrincipal.getUsername(),
+                    userPrincipal.getEmail(),
+                    userPrincipal.getFirstName(),
+                    userPrincipal.getLastName(),
+                    userPrincipal.getStatus().name(),
+                    roles,
+                    userPrincipal.isTwoFactorEnabled(),
+                    user.getLastLogin());
+
+            return new LoginResponse(
+                    newAccessToken,
+                    newRefreshToken,
+                    "Bearer",
+                    jwtTokenProvider.getTimeUntilExpiration(newAccessToken),
+                    userInfo,
+                    session.getId().toString());
+
+        } catch (Exception e) {
+            logger.error("Token refresh failed: {}", e.getMessage());
+            throw new RuntimeException("Token refresh failed: " + e.getMessage(), e);
         }
     }
 }

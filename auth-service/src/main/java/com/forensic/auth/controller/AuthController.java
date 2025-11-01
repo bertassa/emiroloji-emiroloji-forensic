@@ -2,6 +2,7 @@ package com.forensic.auth.controller;
 
 import com.forensic.auth.dto.LoginRequest;
 import com.forensic.auth.dto.LoginResponse;
+import com.forensic.auth.dto.RefreshTokenRequest;
 import com.forensic.auth.dto.RegisterRequest;
 import com.forensic.auth.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -45,7 +46,17 @@ public class AuthController {
         return ResponseEntity.ok("User registered successfully!");
     }
 
-    // TODO: Add refresh token endpoint
+    @PostMapping("/refresh")
+    @Operation(summary = "Refresh access token", description = "Refresh access token using refresh token")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Token refreshed successfully"),
+        @ApiResponse(responseCode = "401", description = "Invalid or expired refresh token"),
+        @ApiResponse(responseCode = "500", description = "Internal server error")
+    })
+    public ResponseEntity<LoginResponse> refreshToken(@Valid @RequestBody RefreshTokenRequest refreshTokenRequest) {
+        return ResponseEntity.ok(authService.refreshToken(refreshTokenRequest.getRefreshToken()));
+    }
+
     // TODO: Add user profile management endpoints
     // TODO: Add admin user management endpoints
 }
