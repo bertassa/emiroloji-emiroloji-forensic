@@ -75,15 +75,15 @@ public class AuthService {
             String accessToken = jwtTokenProvider.generateToken(authentication);
             String refreshToken = jwtTokenProvider.generateRefreshToken(userPrincipal.getUsername());
 
-            // Kullanıcı bilgilerini al (ID'nin String olduğunu varsayarak)
-            User user = userRepository.findById(userPrincipal.getId())
+            // Kullanıcı bilgilerini al
+            User user = userRepository.findById(UUID.fromString(userPrincipal.getId()))
                     .orElseThrow(() -> new RuntimeException("User not found after authentication"));
 
             // Oturum (Session) oluştur
             // TODO: IP ve UserAgent bilgilerini Controller'dan (HttpServletRequest) alıp
             // buraya ilet
             String sessionId = createSession(
-                    UUID.fromString(user.getId()), // User ID'si (String) UUID'ye çevriliyor.
+                    user.getId(),
                     accessToken,
                     refreshToken,
                     "UNKNOWN_IP", // Geçici değer

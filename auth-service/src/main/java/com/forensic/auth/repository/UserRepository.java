@@ -19,7 +19,7 @@ import java.util.UUID;
  * Provides data access methods for User entities
  */
 @Repository
-public interface UserRepository extends JpaRepository<User, String> {
+public interface UserRepository extends JpaRepository<User, UUID> {
         /**
          * Find user by username
          */

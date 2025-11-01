@@ -18,9 +18,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
-// import java.util.UUID; // DÜZELTME: Artık String ID kullanıyoruz
-import java.util.Set; // DÜZELTME: Import eklendi
-import java.util.HashSet; // DÜZELTME: Import eklendi
+import java.util.UUID;
+import java.util.Set;
+import java.util.HashSet;
 import java.util.stream.Collectors;
 
 /**
@@ -60,8 +60,7 @@ public class UserService {
      * Find user by ID
      */
     @Transactional(readOnly = true)
-    // DÜZELTME: UUID -> String
-    public Optional<User> findById(String userId) {
+    public Optional<User> findById(UUID userId) {
         return userRepository.findById(userId);
     }
 
@@ -137,8 +136,7 @@ public class UserService {
     /**
      * Update user (admin only)
      */
-    // DÜZELTME: UUID -> String
-    public User updateUser(String userId, UpdateUserRequest updateRequest) {
+    public User updateUser(UUID userId, UpdateUserRequest updateRequest) {
         try {
             User user = userRepository.findById(userId)
                     .orElseThrow(() -> new RuntimeException("User not found"));
@@ -196,8 +194,7 @@ public class UserService {
     /**
      * Update last login time
      */
-    // DÜZELTME: UUID -> String
-    public void updateLastLogin(String userId) {
+    public void updateLastLogin(UUID userId) {
         try {
             User user = userRepository.findById(userId)
                     .orElseThrow(() -> new RuntimeException("User not found"));
@@ -255,8 +252,7 @@ public class UserService {
     /**
      * Delete user
      */
-    // DÜZELTME: UUID -> String
-    public void deleteUser(String userId) {
+    public void deleteUser(UUID userId) {
         try {
             User user = userRepository.findById(userId)
                     .orElseThrow(() -> new RuntimeException("User not found"));
@@ -280,7 +276,7 @@ public class UserService {
      */
     private UserInfo convertToUserInfo(User user) {
         return new UserInfo(
-                user.getId(), // DÜZELTME: .toString() kaldırıldı, zaten String
+                user.getId().toString(),
                 user.getUsername(),
                 user.getEmail(),
                 user.getFirstName(),

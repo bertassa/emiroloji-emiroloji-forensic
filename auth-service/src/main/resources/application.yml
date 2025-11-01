@@ -89,6 +89,17 @@ management:
       prometheus:
         enabled: true
 
+# Eureka Configuration
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka}
+    registerWithEureka: true
+    fetchRegistry: true
+  instance:
+    hostname: ${HOSTNAME:auth-service}
+    preferIpAddress: true
+
 # Logging Configuration
 logging:
   level:
@@ -175,6 +186,11 @@ spring:
       host: redis
       port: 6379
       password: ${REDIS_PASSWORD:forensic_redis_secure_2024}
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://eureka-server:8761/eureka
 
 jwt:
   secret: ${JWT_SECRET:forensic_jwt_secret_key_2024_very_long_and_secure_change_this_to_256_bit_key}

@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collection;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
@@ -94,7 +95,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
      * Custom UserDetails implementation
      */
     public static class UserPrincipal implements UserDetails {
-        private final String id;
+        private final UUID id;
         private final String username;
         private final String email;
         private final String password;
@@ -106,7 +107,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         private final java.time.LocalDateTime lastLogin;
         private final java.time.LocalDateTime createdAt;
 
-        public UserPrincipal(String id, String username, String email, String password,
+        public UserPrincipal(UUID id, String username, String email, String password,
                 String firstName, String lastName, UserStatus status,
                 Collection<? extends GrantedAuthority> authorities,
                 boolean twoFactorEnabled, java.time.LocalDateTime lastLogin,
@@ -162,6 +163,10 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
         // Getters for additional user information
         public String getId() {
+            return id != null ? id.toString() : null;
+        }
+        
+        public UUID getUUID() {
             return id;
         }
 
